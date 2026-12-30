@@ -50,16 +50,20 @@ End with this cliffhanger idea, without resolving it: {cliffhanger}
 Continuity: keep names and events consistent; protagonist is Aarav (आरव), and this is one connected story, not an anthology.
 Write natural spoken Hindi in Devanagari, around 115-150 words, suspenseful but suitable for a general YouTube audience. No graphic gore, no real-person claims, no copied plots or copyrighted text. Make the first sentence a strong hook. Include episode number in title. Return only JSON with keys topic, hook, voiceover, title, description, hashtags (array), source_urls (array)."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-    response = requests.post(url, json={
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"}
-    }, timeout=60)
-    response.raise_for_status()
-    raw = response.json()["candidates"][0]["content"]["parts"][0]["text"]
-    raw = re.sub(r"^\`\`\`(?:json)?|\`\`\`$", "", raw.strip(), flags=re.I | re.M).strip()
-    data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
-    for key, value in fallback.items():
-        data.setdefault(key, value)
+    try:
+        response = requests.post(url, json={
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"}
+        }, timeout=60)
+        response.raise_for_status()
+        raw = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        raw = re.sub(r"^```(?:json)?|```$", "", raw.strip(), flags=re.I | re.M).strip()
+        data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+        for key, value in fallback.items():
+            data.setdefault(key, value)
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as exc:
+        print(f"Gemini generation unavailable; using built-in episode script. Reason: {exc}")
+        data = fallback.copy()
     data["episode_number"] = number
     data["series_title"] = series["series_title"]
     return data
