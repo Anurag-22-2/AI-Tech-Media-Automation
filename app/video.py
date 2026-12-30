@@ -164,7 +164,7 @@ def split_scenes(data):
             current = f"{current} {sentence}".strip()
     if current:
         chunks.append(current)
-    return [hook] + chunks[:6] + ["Aise practical Hindi tech explainers ke liye AI Tech Hindi ko follow karein!"]
+    return [hook] + chunks[:8] + ["Aise practical Hindi tech explainers ke liye AI Tech Hindi ko follow karein!"]
 
 
 async def create_voice(text, path):
