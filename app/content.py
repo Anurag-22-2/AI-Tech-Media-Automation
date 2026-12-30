@@ -1,42 +1,63 @@
 import json
 import re
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+from pathlib import Path
 import requests
-from .config import GEMINI_API_KEY, GEMINI_MODEL, CHANNEL_NAME
+from .config import GEMINI_API_KEY, GEMINI_MODEL, CHANNEL_NAME, ROOT
 
-FALLBACK = {
-    "topic": "AI ko daily study aur work mein smartly use karna",
-    "hook": "Ek minute ruk jao! AI use karte waqt ye galti mat karna.",
-    "voiceover": "Namaskar dosto, aaj baat karte hain AI ko smart tareeke se use karne ki. Sabse pehle, AI ko vague prompt mat do. Use clearly batao ki tumhe kya chahiye, kis format mein chahiye aur kitni detail chahiye. Maan lo tumhe class notes ka summary banana hai. AI ko notes do aur bolo ki important points ko simple Hindi mein bullet list mein samjhao. Lekin ek baat yaad rakho, AI ka har jawab sahi nahi hota. Important facts ko official source se verify zaroor karo. To aaj se AI ko shortcut nahi, smart assistant ki tarah use karo. Aise practical tech explainers ke liye AI Tech Hindi ko follow karo.",
-    "title": "AI ko smart assistant ki tarah kaise use karein",
-    "description": "AI ko study aur daily work mein smart tareeke se use karne ka practical Hindi guide. Facts ko official sources se verify karein.",
-    "hashtags": ["#AI", "#Technology", "#HindiTech", "#AITools", "#ArtificialIntelligence"],
-    "source_urls": ["https://ai.google.dev/"]
-}
+SERIES_PATH = ROOT / "data" / "horror_series.json"
+
+
+def current_episode():
+    series = json.loads(SERIES_PATH.read_text(encoding="utf-8"))
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    start = date.fromisoformat(series["start_date"])
+    number = (today - start).days + 1
+    if number < 1:
+        number = 1
+    if number > len(series["episodes"]):
+        raise RuntimeError("The 50-part horror series is complete. Add a new season before the next scheduled run.")
+    title, beat, cliffhanger = series["episodes"][number - 1]
+    return series, number, title, beat, cliffhanger
 
 
 def generate():
+    series, number, episode_title, beat, cliffhanger = current_episode()
+    fallback = {
+        "topic": f"{series['series_title']} — भाग {number}",
+        "hook": f"रात के सन्नाटे में जो हुआ, उसने आरव की दुनिया बदल दी… भाग {number}।",
+        "voiceover": (
+            f"काली हवेली, कमरा नंबर पचास। भाग {number}। {beat} "
+            f"आरव ने हिम्मत करके आगे कदम बढ़ाया, लेकिन हवेली की खामोशी में कुछ ऐसा था "
+            f"जो उसकी हर सांस सुन रहा था। तभी उसे एक पुराना राज समझ आने लगा। "
+            f"वह पीछे मुड़ा, मगर गलियारा पहले जैसा नहीं था। {cliffhanger} "
+            f"आखिर उस हवेली में कौन है? अगला भाग देखने के लिए AI Tech Hindi को सब्सक्राइब करें।"
+        ),
+        "title": f"काली हवेली | भाग {number}: {episode_title} | Hindi Horror Story",
+        "description": f"{series['series_title']} की 50 भागों वाली मौलिक काल्पनिक हॉरर मिस्ट्री। आज का भाग {number}: {episode_title}. अगला भाग रोज़।",
+        "hashtags": ["#HindiHorrorStory", "#HorrorSeries", "#HindiKahani", "#AITechHindi", f"#Part{number}"],
+        "source_urls": []
+    }
     if not GEMINI_API_KEY:
-        return FALLBACK
-    prompt = f"""You are the friendly Hindi voice host and scriptwriter for {CHANNEL_NAME}.
-Write one original 45-60 second faceless-host technology explainer for Indian students and curious beginners.
-The video has a warm presenter-style Hindi voiceover, while visuals are motion graphics, app-style illustrations and short on-screen phrases. There is no visible human presenter.
-Write natural spoken Hindi in Devanagari, not stiff translated language. Start with a strong 1-sentence hook, then greet viewers briefly, explain one useful idea in simple steps, give one realistic example, include a brief caution if needed, and finish with a natural follow CTA.
-Avoid fake statistics, unsupported claims, breaking-news inventions, copied scripts, guaranteed results and copyrighted lyrics.
-Return ONLY JSON with keys topic, hook, voiceover, title, description, hashtags (array), source_urls (array).
-The voiceover should be about 105-145 Hindi words and must sound natural when spoken aloud. Include official source URLs for factual claims when relevant."""
+        return fallback
+    prompt = f"""Write episode {number}/50 of an original Hindi supernatural mystery for the faceless voiceover channel {CHANNEL_NAME}.
+Series: {series['series_title']}. Episode title: {episode_title}.
+This episode's required plot beat: {beat}
+End with this cliffhanger idea, without resolving it: {cliffhanger}
+Continuity: keep names and events consistent; protagonist is Aarav (आरव), and this is one connected story, not an anthology.
+Write natural spoken Hindi in Devanagari, around 115-150 words, suspenseful but suitable for a general YouTube audience. No graphic gore, no real-person claims, no copied plots or copyrighted text. Make the first sentence a strong hook. Include episode number in title. Return only JSON with keys topic, hook, voiceover, title, description, hashtags (array), source_urls (array)."""
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-    response = requests.post(
-        url,
-        json={
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.75, "responseMimeType": "application/json"}
-        },
-        timeout=60
-    )
+    response = requests.post(url, json={
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"}
+    }, timeout=60)
     response.raise_for_status()
     raw = response.json()["candidates"][0]["content"]["parts"][0]["text"]
     raw = re.sub(r"^\`\`\`(?:json)?|\`\`\`$", "", raw.strip(), flags=re.I | re.M).strip()
     data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
-    for key, value in FALLBACK.items():
+    for key, value in fallback.items():
         data.setdefault(key, value)
+    data["episode_number"] = number
+    data["series_title"] = series["series_title"]
     return data
