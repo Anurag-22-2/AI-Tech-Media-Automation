@@ -269,7 +269,7 @@ def build_video(data):
         "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
         "-vf", video_filter, "-t", f"{duration:.3f}",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-        "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-movflags", "+faststart",
         str(video)
     ], check=True, capture_output=True)
     return video
