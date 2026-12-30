@@ -195,7 +195,8 @@ def build_video(data):
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     audio = OUTPUT_DIR / "voice.mp3"
-    video = OUTPUT_DIR / "ai-tech-short.mp4"
+    episode = int(data.get("episode_number", 0))
+    video = OUTPUT_DIR / (f"horror-episode-{episode:02d}.mp4" if episode else "ai-tech-short.mp4")
     scenes_dir = OUTPUT_DIR / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
 
