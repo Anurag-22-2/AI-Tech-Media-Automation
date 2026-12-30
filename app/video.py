@@ -164,25 +164,25 @@ def choose_kind(text):
     return "brain"
 
 
-def make_scene(text, index, total, path, hook=False, ending=False):
+def make_scene(text, index, total, path, hook=False, ending=False, horror_mode=False):
     kind = choose_kind(text)
-    image = make_background(horror=(kind == "horror"))
+    image = make_background(horror=(horror_mode or kind == "horror"))
     draw = ImageDraw.Draw(image, "RGBA")
 
     draw.rounded_rectangle((65, 72, 1015, 230), radius=42, fill=(14, 30, 61, 245), outline=(72, 153, 242, 190), width=3)
     draw.ellipse((100, 112, 176, 188), fill=BLUE)
     draw.text((121, 122), "A", font=get_font(42), fill=WHITE)
     draw.text((205, 99), "TERAHVIN MANZIL", font=get_font(48), fill=WHITE)
-    draw.text((208, 163), "ROOM 13 • HINDI HORROR SERIES", font=get_font(23, False), fill=CYAN)
+    draw.text((208, 163), "13TH FLOOR • ROOM 13 • HINDI HORROR", font=get_font(23, False), fill=CYAN)
 
-    tag = "TODAY'S TECH STORY" if hook else "FOLLOW FOR MORE" if ending else f"KEY POINT  {index - 1:02d}"
+    tag = "तेरहवीं मंज़िल का रहस्य" if hook else "अगला भाग जल्द" if ending else f"कमरा 13  •  दृश्य {index - 1:02d}"
     tag_font = get_font(27)
     tag_box = draw.textbbox((0, 0), tag, font=tag_font)
     tag_width = tag_box[2] - tag_box[0]
     draw.rounded_rectangle((W // 2 - tag_width // 2 - 35, 300, W // 2 + tag_width // 2 + 35, 380), radius=28, fill=(24, 72, 135), outline=CYAN, width=2)
     draw.text((W // 2 - tag_width // 2, 322), tag, font=tag_font, fill=WHITE)
 
-    if not ending and kind != "horror":
+    if not horror_mode and not ending and kind != "horror":
         draw_visual(draw, kind, text)
 
     body_font = get_font(39 if choose_kind(text) == "horror" else 48)
@@ -194,7 +194,7 @@ def make_scene(text, index, total, path, hook=False, ending=False):
     draw.rounded_rectangle((95, 1600, 985, 1620), radius=10, fill=(35, 54, 85))
     progress = max(1, int(890 * index / total))
     draw.rounded_rectangle((95, 1600, 95 + progress, 1620), radius=10, fill=BLUE)
-    footer = "SEEKHO  •  SAMAJHO  •  APPLY KARO" if not ending else "LIKE  •  SHARE  •  SUBSCRIBE"
+    footer = "काली हवेली का रहस्य अभी बाकी है" if not ending else "अगला भाग देखने के लिए जुड़े रहें"
     footer_font = get_font(30)
     footer_box = draw.textbbox((0, 0), footer, font=footer_font)
     draw.text(((W - (footer_box[2] - footer_box[0])) // 2, 1690), footer, font=footer_font, fill=CYAN)
@@ -217,7 +217,7 @@ def split_scenes(data):
             current = f"{current} {sentence}".strip()
     if current:
         chunks.append(current)
-    return [hook] + chunks[:8] + ["Aise practical Hindi tech explainers ke liye AI Tech Hindi ko follow karein!"]
+    return [hook] + chunks[:8] + ["तेरहवीं मंज़िल और कमरा नंबर 13 का अगला भाग देखने के लिए जुड़े रहें।"]
 
 
 async def create_voice(text, path):
@@ -252,7 +252,7 @@ def build_video(data):
     scene_paths = []
     for index, scene_text in enumerate(scene_texts, start=1):
         scene_path = scenes_dir / f"scene-{index:02d}.jpg"
-        make_scene(scene_text, index, len(scene_texts), scene_path, hook=index == 1, ending=index == len(scene_texts))
+        make_scene(scene_text, index, len(scene_texts), scene_path, hook=index == 1, ending=index == len(scene_texts), horror_mode=bool(episode))
         scene_paths.append(scene_path)
 
     duration = get_duration(audio)
