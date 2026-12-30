@@ -28,13 +28,13 @@ def generate():
         "topic": f"{series['series_title']} — भाग {number}",
         "hook": f"रात के सन्नाटे में जो हुआ, उसने आरव की दुनिया बदल दी… भाग {number}।",
         "voiceover": (
-            f"काली हवेली, कमरा नंबर पचास। भाग {number}। {beat} "
+            f"तेरहवीं मंज़िल, कमरा नंबर तेरह। भाग {number}। {beat} "
             f"आरव ने हिम्मत करके आगे कदम बढ़ाया, लेकिन हवेली की खामोशी में कुछ ऐसा था "
             f"जो उसकी हर सांस सुन रहा था। तभी उसे एक पुराना राज समझ आने लगा। "
             f"वह पीछे मुड़ा, मगर गलियारा पहले जैसा नहीं था। {cliffhanger} "
             f"आखिर उस हवेली में कौन है? अगला भाग देखने के लिए AI Tech Hindi को सब्सक्राइब करें।"
         ),
-        "title": f"काली हवेली | भाग {number}: {episode_title} | Hindi Horror Story",
+        "title": f"तेरहवीं मंज़िल | भाग {number}: {episode_title} | Hindi Horror Story",
         "description": f"{series['series_title']} की 50 भागों वाली मौलिक काल्पनिक हॉरर मिस्ट्री। आज का भाग {number}: {episode_title}. अगला भाग रोज़।",
         "hashtags": ["#HindiHorrorStory", "#HorrorSeries", "#HindiKahani", "#AITechHindi", f"#Part{number}"],
         "source_urls": []
@@ -46,6 +46,7 @@ def generate():
     prompt = f"""Write episode {number}/50 of an original Hindi supernatural mystery for the faceless voiceover channel {CHANNEL_NAME}.
 Series: {series['series_title']}. Episode title: {episode_title}.
 This episode's required plot beat: {beat}
+Setting: a haunted 13-storey Indian building; the central mystery is locked Room 13 on the 13th floor. Keep this setting consistent in every episode.
 End with this cliffhanger idea, without resolving it: {cliffhanger}
 Continuity: keep names and events consistent; protagonist is Aarav (आरव), and this is one connected story, not an anthology.
 Write natural spoken Hindi in Devanagari, around 115-150 words, suspenseful but suitable for a general YouTube audience. No graphic gore, no real-person claims, no copied plots or copyrighted text. Make the first sentence a strong hook. Include episode number in title. Return only JSON with keys topic, hook, voiceover, title, description, hashtags (array), source_urls (array)."""
