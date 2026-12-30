@@ -40,6 +40,8 @@ def generate():
         "source_urls": []
     }
     if not GEMINI_API_KEY:
+        fallback["episode_number"] = number
+        fallback["series_title"] = series["series_title"]
         return fallback
     prompt = f"""Write episode {number}/50 of an original Hindi supernatural mystery for the faceless voiceover channel {CHANNEL_NAME}.
 Series: {series['series_title']}. Episode title: {episode_title}.
