@@ -10,11 +10,11 @@ import edge_tts
 from .config import OUTPUT_DIR
 
 W, H = 1080, 1920
-BG = (8, 13, 29)
-BLUE = (67, 145, 255)
-CYAN = (91, 222, 255)
-WHITE = (246, 249, 255)
-MUTED = (156, 177, 211)
+NAVY = (5, 10, 25)
+BLUE = (53, 132, 255)
+CYAN = (87, 226, 255)
+WHITE = (247, 250, 255)
+MUTED = (166, 185, 216)
 
 
 def get_font(size, bold=True):
@@ -51,102 +51,112 @@ def draw_centered(draw, text, y, font, fill=WHITE, max_width=880, gap=20):
     for line in lines:
         box = draw.textbbox((0, 0), line, font=font)
         x = (W - (box[2] - box[0])) // 2
-        draw.text((x, y), line, font=font, fill=fill, stroke_width=1, stroke_fill=(4, 8, 18))
+        draw.text((x, y), line, font=font, fill=fill, stroke_width=1, stroke_fill=(3, 7, 17))
         y += box[3] - box[1] + gap
     return y
 
 
-def draw_visual(draw, kind, center=(540, 820)):
-    cx, cy = center
-    draw.rounded_rectangle((180, 540, 900, 1110), radius=62, fill=(17, 31, 59), outline=(54, 116, 204), width=5)
-    draw.rounded_rectangle((220, 580, 860, 1070), radius=38, fill=(10, 20, 42), outline=(40, 75, 130), width=3)
+def make_background():
+    image = Image.new("RGB", (W, H), NAVY)
+    draw = ImageDraw.Draw(image, "RGBA")
+    for y in range(H):
+        blend = y / H
+        color = (int(5 + 7 * blend), int(10 + 13 * blend), int(25 + 34 * blend))
+        draw.line((0, y, W, y), fill=color)
+    draw.ellipse((-330, 250, 560, 1140), fill=(22, 93, 190, 28))
+    draw.ellipse((600, 780, 1390, 1650), fill=(0, 170, 210, 20))
+    for i in range(12):
+        x = (i * 173 + 65) % W
+        y = (i * 271 + 170) % H
+        draw.ellipse((x, y, x + 5, y + 5), fill=(115, 205, 255, 95))
+    draw.rounded_rectangle((28, 28, W - 28, H - 28), radius=46, outline=(70, 145, 235, 65), width=3)
+    return image
+
+
+def draw_visual(draw, kind):
+    draw.rounded_rectangle((115, 490, 965, 1125), radius=58, fill=(12, 27, 55, 245), outline=(69, 151, 245, 220), width=4)
+    draw.rounded_rectangle((145, 520, 935, 1095), radius=42, outline=(74, 210, 255, 80), width=2)
     if kind == "chat":
-        draw.rounded_rectangle((300, 660, 770, 790), radius=30, fill=(32, 76, 142), outline=CYAN, width=3)
-        draw.ellipse((340, 705, 365, 730), fill=CYAN)
-        draw.ellipse((395, 705, 420, 730), fill=CYAN)
-        draw.ellipse((450, 705, 475, 730), fill=CYAN)
-        draw.rounded_rectangle((400, 845, 790, 965), radius=28, fill=(38, 53, 82), outline=(112, 147, 198), width=3)
-        draw.line((445, 885, 735, 885), fill=WHITE, width=8)
-        draw.line((445, 925, 665, 925), fill=MUTED, width=8)
+        draw.rounded_rectangle((250, 640, 820, 815), radius=38, fill=(28, 76, 145), outline=CYAN, width=4)
+        draw.ellipse((315, 708, 350, 743), fill=CYAN)
+        draw.ellipse((395, 708, 430, 743), fill=CYAN)
+        draw.ellipse((475, 708, 510, 743), fill=CYAN)
+        draw.rounded_rectangle((370, 865, 810, 1010), radius=34, fill=(35, 55, 91), outline=(116, 168, 226), width=3)
+        draw.line((425, 915, 750, 915), fill=WHITE, width=10)
+        draw.line((425, 960, 675, 960), fill=MUTED, width=9)
     elif kind == "shield":
-        points = [(540, 635), (735, 720), (705, 900), (540, 1010), (375, 900), (345, 720)]
-        draw.polygon(points, fill=(24, 73, 118), outline=CYAN)
-        draw.line((450, 825, 520, 895, 650, 750), fill=WHITE, width=20)
+        points = [(540, 600), (755, 700), (720, 915), (540, 1040), (360, 915), (325, 700)]
+        draw.polygon(points, fill=(21, 91, 139), outline=CYAN)
+        draw.line((430, 820, 520, 910, 670, 735), fill=WHITE, width=24)
     elif kind == "code":
-        draw.text((330, 680), "</>", font=get_font(150), fill=CYAN)
-        for i, width in enumerate((330, 260, 390, 220)):
-            draw.rounded_rectangle((350, 880 + i * 38, 350 + width, 895 + i * 38), radius=7, fill=(90, 145 + i * 15, 220))
-    elif kind == "brain":
-        draw.ellipse((375, 650, 705, 980), fill=(45, 72, 140), outline=CYAN, width=7)
-        for x, y in ((470, 735), (590, 720), (520, 830), (630, 860), (440, 900)):
-            draw.ellipse((x - 22, y - 22, x + 22, y + 22), fill=CYAN)
-        draw.line((470, 735, 520, 830, 630, 860), fill=WHITE, width=8)
-        draw.line((590, 720, 520, 830, 440, 900), fill=WHITE, width=8)
+        draw.text((340, 615), "</>", font=get_font(175), fill=CYAN)
+        for i, width in enumerate((390, 300, 455, 245, 350)):
+            y = 850 + i * 39
+            draw.rounded_rectangle((330, y, 330 + width, y + 17), radius=8, fill=(65 + i * 8, 145 + i * 9, 235))
     elif kind == "chart":
-        draw.line((340, 950, 340, 690, 780, 690), fill=MUTED, width=7)
-        bars = [(390, 850, 465, 950), (500, 780, 575, 950), (610, 720, 685, 950), (720, 650, 795, 950)]
+        draw.line((300, 1000, 300, 650, 805, 650), fill=MUTED, width=8)
+        bars = [(365, 850, 455, 1000), (485, 770, 575, 1000), (605, 690, 695, 1000), (725, 610, 815, 1000)]
         for box in bars:
-            draw.rounded_rectangle(box, radius=12, fill=(57, 145, 255), outline=CYAN, width=3)
+            draw.rounded_rectangle(box, radius=16, fill=(48, 135, 255), outline=CYAN, width=3)
     else:
-        draw.ellipse((380, 660, 700, 980), outline=CYAN, width=12)
-        draw.line((540, 700, 540, 850, 650, 900), fill=WHITE, width=16)
+        draw.ellipse((365, 620, 715, 970), fill=(37, 74, 150), outline=CYAN, width=8)
+        nodes = ((465, 735), (590, 700), (545, 830), (650, 885), (435, 900))
+        for x, y in nodes:
+            draw.ellipse((x - 24, y - 24, x + 24, y + 24), fill=CYAN)
+        draw.line((465, 735, 545, 830, 650, 885), fill=WHITE, width=8)
+        draw.line((590, 700, 545, 830, 435, 900), fill=WHITE, width=8)
 
 
 def choose_kind(text):
     value = text.lower()
-    if any(word in value for word in ("prompt", "chat", " सवाल", "जवाब", "assistant", "chatgpt")):
+    if any(word in value for word in ("prompt", "chat", "सवाल", "जवाब", "assistant", "chatgpt")):
         return "chat"
-    if any(word in value for word in ("security", "safe", "verify", "सुरक्षित", "सही", "सावधान")):
+    if any(word in value for word in ("security", "safe", "verify", "सुरक्षित", "सही", "सावधान", "password")):
         return "shield"
     if any(word in value for word in ("code", "coding", "developer", "program", "कोड")):
         return "code"
     if any(word in value for word in ("data", "analysis", "report", "डेटा", "विश्लेषण")):
         return "chart"
-    if any(word in value for word in ("ai", "machine", "learning", "दिमाग", "सीख")):
-        return "brain"
-    return "chat"
+    return "brain"
 
 
 def make_scene(text, index, total, path, hook=False, ending=False):
-    image = Image.new("RGB", (W, H), BG)
+    image = make_background()
     draw = ImageDraw.Draw(image, "RGBA")
-    for i in range(9):
-        x = -200 + i * 180
-        draw.ellipse((x, 150 + (i % 3) * 90, x + 520, 670 + (i % 3) * 90), outline=(30, 78, 150, 35), width=5)
-    draw.rounded_rectangle((58, 70, 1022, 218), radius=38, fill=(17, 31, 61), outline=(65, 135, 225), width=3)
-    draw.ellipse((92, 110, 160, 178), fill=BLUE)
-    draw.text((111, 119), "A", font=get_font(38), fill=WHITE)
-    draw.text((190, 96), "AI TECH HINDI", font=get_font(48), fill=WHITE)
-    draw.text((192, 158), "TECH EXPLAINED IN HINDI", font=get_font(22, False), fill=CYAN)
 
-    if hook:
-        tag = "AAJ KA TECH EXPLAINER"
-    elif ending:
-        tag = "FOLLOW FOR MORE"
-    else:
-        tag = f"POINT {index - 1:02d}"
-    tag_font = get_font(29)
+    draw.rounded_rectangle((65, 72, 1015, 230), radius=42, fill=(14, 30, 61, 245), outline=(72, 153, 242, 190), width=3)
+    draw.ellipse((100, 112, 176, 188), fill=BLUE)
+    draw.text((121, 122), "A", font=get_font(42), fill=WHITE)
+    draw.text((205, 99), "AI TECH HINDI", font=get_font(48), fill=WHITE)
+    draw.text((208, 163), "TECH • AI • DIGITAL WORLD", font=get_font(23, False), fill=CYAN)
+
+    tag = "TODAY'S TECH STORY" if hook else "FOLLOW FOR MORE" if ending else f"KEY POINT  {index - 1:02d}"
+    tag_font = get_font(27)
     tag_box = draw.textbbox((0, 0), tag, font=tag_font)
-    draw.rounded_rectangle((300, 300, 780, 375), radius=25, fill=(25, 66, 123), outline=(72, 160, 240), width=2)
-    draw.text(((W - (tag_box[2] - tag_box[0])) // 2, 317), tag, font=tag_font, fill=(207, 233, 255))
+    tag_width = tag_box[2] - tag_box[0]
+    draw.rounded_rectangle((W // 2 - tag_width // 2 - 35, 300, W // 2 + tag_width // 2 + 35, 380), radius=28, fill=(24, 72, 135), outline=CYAN, width=2)
+    draw.text((W // 2 - tag_width // 2, 322), tag, font=tag_font, fill=WHITE)
 
     if not ending:
         draw_visual(draw, choose_kind(text))
-    body_font = get_font(61 if hook else 55 if ending else 52)
-    lines = wrap_text(draw, text, body_font, 900)
-    if len(lines) > 5:
-        body_font = get_font(45)
-    y = 1190 if not ending else 760
-    draw_centered(draw, text, y, body_font, WHITE, 900, 22)
 
-    draw.rounded_rectangle((90, 1570, 990, 1588), radius=9, fill=(39, 57, 87))
-    draw.rounded_rectangle((90, 1570, 90 + int(900 * index / total), 1588), radius=9, fill=BLUE)
-    footer = "SUNO • SAMAJHO • APPLY KARO" if not ending else "LIKE  •  SHARE  •  SUBSCRIBE"
-    footer_font = get_font(31)
+    body_font = get_font(59 if hook else 54 if ending else 50)
+    lines = wrap_text(draw, text, body_font, 900)
+    if len(lines) > 4:
+        body_font = get_font(43)
+    caption_top = 1190 if not ending else 820
+    draw.rounded_rectangle((82, caption_top - 42, 998, caption_top + 340), radius=42, fill=(8, 18, 39, 238), outline=(64, 137, 220, 190), width=3)
+    draw_centered(draw, text, caption_top + 35, body_font, WHITE, 820, 20)
+
+    draw.rounded_rectangle((95, 1600, 985, 1620), radius=10, fill=(35, 54, 85))
+    progress = max(1, int(890 * index / total))
+    draw.rounded_rectangle((95, 1600, 95 + progress, 1620), radius=10, fill=BLUE)
+    footer = "SEEKHO  •  SAMAJHO  •  APPLY KARO" if not ending else "LIKE  •  SHARE  •  SUBSCRIBE"
+    footer_font = get_font(30)
     footer_box = draw.textbbox((0, 0), footer, font=footer_font)
-    draw.text(((W - (footer_box[2] - footer_box[0])) // 2, 1660), footer, font=footer_font, fill=CYAN)
-    draw.text((90, 1800), f"{index:02d} / {total:02d}", font=get_font(24, False), fill=MUTED)
-    image.save(path, quality=94)
+    draw.text(((W - (footer_box[2] - footer_box[0])) // 2, 1690), footer, font=footer_font, fill=CYAN)
+    draw.text((95, 1810), f"{index:02d} / {total:02d}", font=get_font(25, False), fill=MUTED)
+    image.save(path, quality=95)
 
 
 def split_scenes(data):
@@ -157,7 +167,7 @@ def split_scenes(data):
     hook = data.get("hook") or data.get("title") or "AI Tech Hindi"
     chunks, current = [], ""
     for sentence in sentences:
-        if current and len(current) + len(sentence) > 115:
+        if current and len(current) + len(sentence) > 105:
             chunks.append(current)
             current = sentence
         else:
@@ -168,7 +178,7 @@ def split_scenes(data):
 
 
 async def create_voice(text, path):
-    await edge_tts.Communicate(text, voice="hi-IN-SwaraNeural", rate="-2%", volume="+0%").save(str(path))
+    await edge_tts.Communicate(text, voice="hi-IN-SwaraNeural", rate="-3%", volume="+0%").save(str(path))
 
 
 def get_duration(path):
@@ -196,12 +206,9 @@ def build_video(data):
 
     scene_texts = split_scenes(data)
     scene_paths = []
-    for index, text in enumerate(scene_texts, start=1):
+    for index, scene_text in enumerate(scene_texts, start=1):
         scene_path = scenes_dir / f"scene-{index:02d}.jpg"
-        make_scene(
-            text, index, len(scene_texts), scene_path,
-            hook=index == 1, ending=index == len(scene_texts)
-        )
+        make_scene(scene_text, index, len(scene_texts), scene_path, hook=index == 1, ending=index == len(scene_texts))
         scene_paths.append(scene_path)
 
     duration = get_duration(audio)
@@ -215,11 +222,17 @@ def build_video(data):
         escaped = str(scene_paths[-1].resolve()).replace("\\", "/").replace("'", "'\\''")
         handle.write(f"file '{escaped}'\n")
 
+    fade_start = max(duration - 0.45, 0)
+    video_filter = (
+        "zoompan=z='min(zoom+0.00045,1.055)':d=1:s=1080x1920:fps=30,"
+        f"fade=t=in:st=0:d=0.45,fade=t=out:st={fade_start:.3f}:d=0.45,"
+        "format=yuv420p"
+    )
     subprocess.run([
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_file),
         "-i", str(audio), "-map", "0:v:0", "-map", "1:a:0",
-        "-vf", "zoompan=z='min(zoom+0.00035,1.045)':d=1:s=1080x1920:fps=30,format=yuv420p",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+        "-vf", video_filter, "-t", f"{duration:.3f}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
         str(video)
     ], check=True, capture_output=True)
