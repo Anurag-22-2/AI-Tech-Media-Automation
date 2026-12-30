@@ -30,10 +30,10 @@ jobs:
           python - <<'PY'
           import os
           from pathlib import Path
-          env = "PUBLISH_YOUTUBE=" + (os.getenv("PUBLISH_YOUTUBE") or "false") + "\\n"
-          env += "YOUTUBE_PRIVACY_STATUS=" + (os.getenv("YOUTUBE_PRIVACY_STATUS") or "private") + "\\n"
+          env = "PUBLISH_YOUTUBE=" + (os.getenv("PUBLISH_YOUTUBE") or "false") + "\n"
+          env += "YOUTUBE_PRIVACY_STATUS=" + (os.getenv("YOUTUBE_PRIVACY_STATUS") or "private") + "\n"
           if os.getenv("GEMINI_API_KEY"):
-              env += "GEMINI_API_KEY=" + os.environ["GEMINI_API_KEY"] + "\\n"
+              env += "GEMINI_API_KEY=" + os.environ["GEMINI_API_KEY"] + "\n"
           Path(".env").write_text(env)
           if os.getenv("YOUTUBE_CLIENT_SECRETS_JSON"):
               Path("client_secrets.json").write_text(os.environ["YOUTUBE_CLIENT_SECRETS_JSON"])
