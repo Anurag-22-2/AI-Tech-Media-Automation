@@ -73,7 +73,7 @@ def make_background():
     return image
 
 
-def draw_visual(draw, kind):
+def draw_visual(draw, kind, scene_text=""):
     draw.rounded_rectangle((115, 490, 965, 1125), radius=58, fill=(12, 27, 55, 245), outline=(69, 151, 245, 220), width=4)
     draw.rounded_rectangle((145, 520, 935, 1095), radius=42, outline=(74, 210, 255, 80), width=2)
     if kind == "chat":
@@ -99,13 +99,38 @@ def draw_visual(draw, kind):
         for box in bars:
             draw.rounded_rectangle(box, radius=16, fill=(48, 135, 255), outline=CYAN, width=3)
     elif kind == "horror":
-        draw.ellipse((700, 565, 850, 715), fill=(205, 214, 235), outline=(120, 133, 170), width=5)
-        draw.polygon([(180, 970), (180, 800), (340, 650), (500, 800), (500, 970)], fill=(9, 12, 27), outline=(116, 92, 158))
-        draw.polygon([(135, 810), (340, 615), (545, 810)], fill=(13, 15, 34), outline=(143, 106, 179))
-        for x in (270, 400):
-            draw.rectangle((x, 820, x + 48, 890), fill=(181, 65, 45), outline=(240, 145, 96), width=3)
-        draw.rectangle((610, 790, 890, 1030), fill=(8, 10, 24), outline=(103, 88, 139), width=5)
-        draw.arc((620, 835, 880, 1120), 180, 360, fill=(95, 105, 142), width=8)
+        value = scene_text
+        draw.ellipse((735, 555, 875, 695), fill=(192, 202, 225), outline=(126, 137, 168), width=5)
+        if any(k in value for k in ("भूत", "आत्मा", "परछाईं", "साया", "आवाज़", "मीरा")):
+            draw.ellipse((425, 640, 575, 790), fill=(185, 194, 211, 225), outline=(230, 235, 245), width=5)
+            draw.polygon([(405, 760), (595, 760), (675, 1050), (330, 1050)], fill=(178, 190, 210, 205), outline=(230, 235, 245))
+            draw.ellipse((455, 700, 480, 735), fill=(18, 13, 28))
+            draw.ellipse((525, 700, 550, 735), fill=(18, 13, 28))
+            draw.arc((465, 735, 545, 785), 10, 170, fill=(55, 20, 34), width=7)
+        elif any(k in value for k in ("कुएँ", "कुआँ", "पानी")):
+            draw.ellipse((280, 820, 800, 1080), fill=(5, 8, 18), outline=(122, 112, 145), width=22)
+            draw.ellipse((350, 865, 730, 1030), fill=(12, 27, 44), outline=(75, 96, 130), width=5)
+            draw.ellipse((485, 900, 600, 1010), fill=(170, 180, 198, 100))
+        elif any(k in value for k in ("डायरी", "पत्र", "पन्ना", "चिट्ठी")):
+            draw.polygon([(300, 720), (760, 680), (820, 1015), (355, 1050)], fill=(173, 143, 100), outline=(232, 207, 160))
+            for y in (790, 845, 900, 955):
+                draw.line((390, y, 735, y - 25), fill=(65, 48, 43), width=8)
+        elif any(k in value for k in ("दरवाज़ा", "दरवाज", "कमरा", "चाबी", "ताला")):
+            draw.rectangle((370, 600, 720, 1080), fill=(48, 29, 35), outline=(157, 119, 91), width=16)
+            draw.rectangle((415, 650, 675, 1035), fill=(20, 15, 25), outline=(95, 74, 83), width=7)
+            draw.ellipse((625, 835, 660, 870), fill=(220, 176, 75))
+        elif any(k in value for k in ("सीढ़", "गलियारा", "अंदर", "अटारी")):
+            for i in range(7):
+                y = 720 + i * 48
+                inset = i * 25
+                draw.polygon([(260 + inset, y), (820 - inset, y), (785 - inset, y + 42), (295 + inset, y + 42)], fill=(49 + i * 3, 43 + i * 2, 59 + i * 3), outline=(135, 112, 145))
+        else:
+            draw.polygon([(180, 970), (180, 800), (340, 650), (500, 800), (500, 970)], fill=(9, 12, 27), outline=(116, 92, 158))
+            draw.polygon([(135, 810), (340, 615), (545, 810)], fill=(13, 15, 34), outline=(143, 106, 179))
+            for x in (270, 400):
+                draw.rectangle((x, 820, x + 48, 890), fill=(181, 65, 45), outline=(240, 145, 96), width=3)
+            draw.ellipse((680, 770, 755, 845), fill=(12, 10, 20), outline=(160, 150, 175), width=3)
+            draw.polygon([(665, 835), (770, 835), (805, 1030), (635, 1030)], fill=(10, 12, 24), outline=(120, 110, 145), width=4)
         for y in (1015, 1045, 1075):
             draw.line((170, y, 910, y - 35), fill=(108, 116, 151, 65), width=5)
     else:
@@ -150,15 +175,13 @@ def make_scene(text, index, total, path, hook=False, ending=False):
     draw.text((W // 2 - tag_width // 2, 322), tag, font=tag_font, fill=WHITE)
 
     if not ending:
-        draw_visual(draw, choose_kind(text))
+        draw_visual(draw, choose_kind(text), text)
 
-    body_font = get_font(59 if hook else 54 if ending else 50)
-    lines = wrap_text(draw, text, body_font, 900)
-    if len(lines) > 4:
-        body_font = get_font(43)
-    caption_top = 1190 if not ending else 820
-    draw.rounded_rectangle((82, caption_top - 42, 998, caption_top + 340), radius=42, fill=(8, 18, 39, 238), outline=(64, 137, 220, 190), width=3)
-    draw_centered(draw, text, caption_top + 35, body_font, WHITE, 820, 20)
+    body_font = get_font(39 if choose_kind(text) == "horror" else 48)
+    lines = wrap_text(draw, text, body_font, 850)[:3]
+    caption_top = 1260 if not ending else 850
+    draw.rounded_rectangle((92, caption_top - 24, 988, caption_top + 235), radius=34, fill=(5, 10, 22, 225), outline=(130, 105, 165, 180), width=2)
+    draw_centered(draw, " ".join(lines), caption_top + 28, body_font, WHITE, 820, 14)
 
     draw.rounded_rectangle((95, 1600, 985, 1620), radius=10, fill=(35, 54, 85))
     progress = max(1, int(890 * index / total))
@@ -190,7 +213,7 @@ def split_scenes(data):
 
 
 async def create_voice(text, path):
-    await edge_tts.Communicate(text, voice="hi-IN-SwaraNeural", rate="-3%", volume="+0%").save(str(path))
+    await edge_tts.Communicate(text, voice="hi-IN-MadhurNeural", rate="-10%", volume="+8%").save(str(path))
 
 
 def get_duration(path):
