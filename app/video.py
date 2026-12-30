@@ -98,6 +98,16 @@ def draw_visual(draw, kind):
         bars = [(365, 850, 455, 1000), (485, 770, 575, 1000), (605, 690, 695, 1000), (725, 610, 815, 1000)]
         for box in bars:
             draw.rounded_rectangle(box, radius=16, fill=(48, 135, 255), outline=CYAN, width=3)
+    elif kind == "horror":
+        draw.ellipse((700, 565, 850, 715), fill=(205, 214, 235), outline=(120, 133, 170), width=5)
+        draw.polygon([(180, 970), (180, 800), (340, 650), (500, 800), (500, 970)], fill=(9, 12, 27), outline=(116, 92, 158))
+        draw.polygon([(135, 810), (340, 615), (545, 810)], fill=(13, 15, 34), outline=(143, 106, 179))
+        for x in (270, 400):
+            draw.rectangle((x, 820, x + 48, 890), fill=(181, 65, 45), outline=(240, 145, 96), width=3)
+        draw.rectangle((610, 790, 890, 1030), fill=(8, 10, 24), outline=(103, 88, 139), width=5)
+        draw.arc((620, 835, 880, 1120), 180, 360, fill=(95, 105, 142), width=8)
+        for y in (1015, 1045, 1075):
+            draw.line((170, y, 910, y - 35), fill=(108, 116, 151, 65), width=5)
     else:
         draw.ellipse((365, 620, 715, 970), fill=(37, 74, 150), outline=CYAN, width=8)
         nodes = ((465, 735), (590, 700), (545, 830), (650, 885), (435, 900))
@@ -109,6 +119,8 @@ def draw_visual(draw, kind):
 
 def choose_kind(text):
     value = text.lower()
+    if any(word in value for word in ("हवेली", "भूत", "परछाईं", "अंधेरे", "डर", "कमरा", "रात", "कुएँ", "मीरा", "कबीर")):
+        return "horror"
     if any(word in value for word in ("prompt", "chat", "सवाल", "जवाब", "assistant", "chatgpt")):
         return "chat"
     if any(word in value for word in ("security", "safe", "verify", "सुरक्षित", "सही", "सावधान", "password")):
