@@ -13,6 +13,8 @@ def main():
     video = build_video(data)
     print("VIDEO:", video)
     print("TITLE:", data["title"])
+    if data.get("episode_number"):
+        print(f"HORROR SERIES EPISODE: {data['episode_number']}/50")
     if enabled("PUBLISH_YOUTUBE"):
         from .youtube import upload
         print("YOUTUBE_ID:", upload(video, data))
