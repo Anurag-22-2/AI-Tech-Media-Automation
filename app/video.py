@@ -9,6 +9,8 @@ import edge_tts
 
 from .config import OUTPUT_DIR
 
+HORROR_IMAGE = Path(__file__).resolve().parent.parent / "assets" / "horror_haveli.jpg"
+
 W, H = 1080, 1920
 NAVY = (5, 10, 25)
 BLUE = (53, 132, 255)
@@ -56,7 +58,12 @@ def draw_centered(draw, text, y, font, fill=WHITE, max_width=880, gap=20):
     return y
 
 
-def make_background():
+def make_background(horror=False):
+    if horror and HORROR_IMAGE.exists():
+        image = Image.open(HORROR_IMAGE).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        shade = Image.new("RGBA", (W, H), (2, 5, 15, 105))
+        image = Image.alpha_composite(image.convert("RGBA"), shade).convert("RGB")
+        return image
     image = Image.new("RGB", (W, H), NAVY)
     draw = ImageDraw.Draw(image, "RGBA")
     for y in range(H):
@@ -158,14 +165,15 @@ def choose_kind(text):
 
 
 def make_scene(text, index, total, path, hook=False, ending=False):
-    image = make_background()
+    kind = choose_kind(text)
+    image = make_background(horror=(kind == "horror"))
     draw = ImageDraw.Draw(image, "RGBA")
 
     draw.rounded_rectangle((65, 72, 1015, 230), radius=42, fill=(14, 30, 61, 245), outline=(72, 153, 242, 190), width=3)
     draw.ellipse((100, 112, 176, 188), fill=BLUE)
     draw.text((121, 122), "A", font=get_font(42), fill=WHITE)
-    draw.text((205, 99), "AI TECH HINDI", font=get_font(48), fill=WHITE)
-    draw.text((208, 163), "TECH • AI • DIGITAL WORLD", font=get_font(23, False), fill=CYAN)
+    draw.text((205, 99), "TERAHVIN MANZIL", font=get_font(48), fill=WHITE)
+    draw.text((208, 163), "ROOM 13 • HINDI HORROR SERIES", font=get_font(23, False), fill=CYAN)
 
     tag = "TODAY'S TECH STORY" if hook else "FOLLOW FOR MORE" if ending else f"KEY POINT  {index - 1:02d}"
     tag_font = get_font(27)
@@ -174,8 +182,8 @@ def make_scene(text, index, total, path, hook=False, ending=False):
     draw.rounded_rectangle((W // 2 - tag_width // 2 - 35, 300, W // 2 + tag_width // 2 + 35, 380), radius=28, fill=(24, 72, 135), outline=CYAN, width=2)
     draw.text((W // 2 - tag_width // 2, 322), tag, font=tag_font, fill=WHITE)
 
-    if not ending:
-        draw_visual(draw, choose_kind(text), text)
+    if not ending and kind != "horror":
+        draw_visual(draw, kind, text)
 
     body_font = get_font(39 if choose_kind(text) == "horror" else 48)
     lines = wrap_text(draw, text, body_font, 850)[:3]
