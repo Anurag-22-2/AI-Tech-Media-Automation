@@ -1,6 +1,6 @@
 # AI Tech Media Automation
 
-Hindi AI-tech faceless-host content pipeline: presenter-style Hindi script → natural Hindi narration → branded illustrated scenes with subtle motion → vertical MP4 → optional YouTube upload. The host is voice-only; videos use motion graphics and on-screen explainers rather than a visible presenter. Includes GitHub Actions scheduling and an n8n manual-dispatch template.
+AI Tech Hindi faceless voiceover pipeline. The current daily series is **काली हवेली: कमरा नंबर 50**, an original 50-part Hindi supernatural mystery. It generates one connected episode per day, Hindi narration, illustrated horror scenes, subtle motion, a vertical MP4, metadata, and an optional YouTube upload. The host is voice-only; there is no visible presenter. Includes GitHub Actions scheduling and an n8n manual-dispatch template.
 
 ## Windows 11 setup
 
@@ -51,6 +51,7 @@ Meta publishing is disabled by default. Instagram Reels publishing requires a Pr
 
 Import n8n/workflow_manual_trigger.json into self-hosted n8n. Replace OWNER, REPO and the placeholder GitHub token with your own values. Prefer an n8n Header Auth credential instead of hardcoding a token. Local n8n is not cloud hosting or 24/7 compute.
 
-## Video format\n\nThe generator creates 9:16 faceless-host explainers with a Hindi voiceover, an opening hook, short visual chapters, topic-matched vector illustrations, subtle zoom motion, channel branding and a closing follow CTA. The visuals are locally drawn graphics, not stock footage or a real screen recording. Review the generated MP4 and adjust the script before publishing.\n\n## Quality and safety
+## Video format\n\nThe generator creates 9:16 faceless-host videos with Hindi narration, an opening hook, illustrated horror scenes, subtle zoom motion, channel branding and a cliffhanger CTA. The 50-part story outline is in `data/horror_series.json`. Episode 1 is scheduled for 1 January 2027 (India time); the episode number is derived from the India date, so rerunning the workflow on the same date regenerates that same part. The visuals are original locally drawn graphics, not stock footage. Review the generated MP4 before enabling public publishing.\n\n## Quality and safety
 
 Review scripts and videos before enabling public publishing. Use original explanations and visuals, verify claims against official sources, and avoid repetitive or copied AI content. Reach and monetization are never guaranteed.
+\n\n## Daily horror-series publishing\n\nThe GitHub Actions workflow runs daily at 10:15 AM India time. It generates the episode for that India date and saves the MP4 as a downloadable artifact. To publish to YouTube automatically, add `YOUTUBE_CLIENT_SECRETS_JSON` and `YOUTUBE_TOKEN_JSON` as repository Actions secrets, add `GEMINI_API_KEY` for richer episode scripts, and set the repository Actions variable `PUBLISH_YOUTUBE` to `true`. Keep `YOUTUBE_PRIVACY_STATUS` set to `private` for initial tests; change it to `public` only after you have reviewed test uploads. Without the YouTube secrets and variable, the workflow only generates the video artifact. Do not paste API keys or OAuth tokens into chat or commit them to Git.\n
