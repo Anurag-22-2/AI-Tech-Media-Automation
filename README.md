@@ -1,6 +1,6 @@
 # AI Tech Media Automation
 
-Hindi/Hinglish AI-tech content pipeline: topic → script → voice → vertical MP4 → optional YouTube upload. Includes GitHub Actions scheduling and an n8n manual-dispatch template.
+Hindi AI-tech faceless-host content pipeline: presenter-style Hindi script → natural Hindi narration → branded illustrated scenes with subtle motion → vertical MP4 → optional YouTube upload. The host is voice-only; videos use motion graphics and on-screen explainers rather than a visible presenter. Includes GitHub Actions scheduling and an n8n manual-dispatch template.
 
 ## Windows 11 setup
 
@@ -51,6 +51,6 @@ Meta publishing is disabled by default. Instagram Reels publishing requires a Pr
 
 Import n8n/workflow_manual_trigger.json into self-hosted n8n. Replace OWNER, REPO and the placeholder GitHub token with your own values. Prefer an n8n Header Auth credential instead of hardcoding a token. Local n8n is not cloud hosting or 24/7 compute.
 
-## Quality and safety
+## Video format\n\nThe generator creates 9:16 faceless-host explainers with a Hindi voiceover, an opening hook, short visual chapters, topic-matched vector illustrations, subtle zoom motion, channel branding and a closing follow CTA. The visuals are locally drawn graphics, not stock footage or a real screen recording. Review the generated MP4 and adjust the script before publishing.\n\n## Quality and safety
 
 Review scripts and videos before enabling public publishing. Use original explanations and visuals, verify claims against official sources, and avoid repetitive or copied AI content. Reach and monetization are never guaranteed.
